@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<title>ദിനചര്യ · 30 ദിവസ ട്രാക്കർ</title>
+<meta name="claude:search" content="A 30-day Islamic daily routine habit tracker in Malayalam. Tick off prayers, dhikr, Quran reading and good deeds each day, see progress and streaks, and get timed reminders. Similar to a daily prayer and habit checklist app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fcf7ef;--card:#fff;--ink:#12281f;--mut:#6b7a72;--g:#0f4c3a;--gold:#c9a44a;--line:#e8dfcc;--ok:#0f4c3a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1a15;--card:#15261f;--ink:#f1ead9;--mut:#9db0a6;--g:#2f8f6f;--gold:#d9b75e;--line:#26392f;--ok:#2f8f6f}}
+:root[data-theme="dark"]{--bg:#0d1a15;--card:#15261f;--ink:#f1ead9;--mut:#9db0a6;--g:#2f8f6f;--gold:#d9b75e;--line:#26392f;--ok:#2f8f6f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Malayalam","Segoe UI",sans-serif;max-width:560px;margin-inline:auto;padding-bottom:40px}
+header{background:#0f4c3a;color:#fff;padding:16px 16px 14px;border-bottom:4px solid var(--gold)}
+header small{color:var(--gold);letter-spacing:.12em;font-size:11px}
+header h1{margin:2px 0 8px;font-size:21px}
+.bar{height:8px;border-radius:8px;background:rgba(255,255,255,.2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.stats{display:flex;justify-content:space-between;font-size:13px;margin-top:6px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
+.chip{flex:0 0 auto;min-width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:14px}
+.chip.on{background:var(--g);color:#fff;border-color:var(--g)}
+.chip.full{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+.chip.today{outline:2px dashed var(--gold);outline-offset:2px}
+h2{font-size:13px;color:var(--g);margin:16px 16px 6px;letter-spacing:.04em}
+:root[data-theme="dark"] h2{color:var(--gold)}
+.row{display:flex;align-items:center;gap:12px;margin:0 12px 6px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;width:calc(100% - 24px);text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.box{flex:0 0 26px;height:26px;border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;color:transparent;font-weight:700}
+.row.d .box{background:var(--ok);border-color:var(--ok);color:#fff}
+.row.d .t{text-decoration:line-through;opacity:.6}
+.t{flex:1;font-weight:600;font-size:15px}
+.tm{font-size:12px;color:var(--mut)}
+.set{margin:18px 12px 0;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:14px}
+.set label{display:flex;gap:8px;align-items:center;margin:6px 0}
+.set input[type=date]{font:inherit;padding:4px 6px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.btn{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--g);background:transparent;color:var(--ink);margin:4px 6px 0 0}
+.note{font-size:12px;color:var(--mut);margin-top:6px;line-height:1.5}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:536px;margin:auto;background:#0f4c3a;color:#fff;border:2px solid var(--gold);border-radius:12px;padding:12px 14px;display:none;z-index:5}
+.q{text-align:center;color:var(--mut);font-size:13px;margin:18px 16px 0}
+</style>
+</head>
+<body>
+<header>
+  <small>30 DAYS · ISLAMIC DAILY ROUTINE</small>
+  <h1>ഒരു മുസ്‌ലിമിന്റെ ദിനചര്യ</h1>
+  <div class="bar"><i id="pb"></i></div>
+  <div class="stats"><span id="dl">ദിവസം 1</span><span id="pc">0/20</span><span id="st">🔥 0</span></div>
+</header>
+<div class="chips" id="chips"></div>
+<div id="list"></div>
+<div class="q">ചെറുതാണെങ്കിലും സ്ഥിരമായി ചെയ്യുന്ന അമലുകളാണ് അല്ലാഹുവിന് ഏറ്റവും ഇഷ്ടം</div>
+<div class="set">
+  <b>ക്രമീകരണം</b>
+  <label>തുടങ്ങിയ തീയതി <input type="date" id="sd"></label>
+  <label><input type="checkbox" id="rm"> സമയത്ത് reminder വേണം</label>
+  <button class="btn" id="perm">Notification അനുവദിക്കുക</button>
+  <button class="btn" id="rs">എല്ലാം പുതുതായി തുടങ്ങുക</button>
+  <div class="note">Reminder പേജ് തുറന്നിരിക്കുമ്പോഴാണ് വരുന്നത്. ഫോൺ lock ആയിരിക്കുമ്പോഴും ഉറപ്പായി വേണമെങ്കിൽ ഫോണിന്റെ Alarm / Clock app-ൽ കൂടി സമയം വെക്കുക.</div>
+</div>
+<div id="toast"></div>
+<script>
+const H=[
+["4:30-ന് എഴുന്നേറ്റു","04:30",0],["തഹജ്ജുദ് നിസ്കാരം","04:40",0],["തഹജ്ജുദിന് ശേഷമുള്ള ദുആ","05:00",0],["സുബഹി നിസ്കാരം","05:36",0,"05:11"],["രാവിലത്തെ ദിക്റുകൾ","05:50",0],["ഖുർആൻ പാരായണം (20 മിനിറ്റ്)","06:00",0],["എക്സർസൈസ്","06:25",0],
+["ളുഹാ നിസ്കാരം","08:30",1],["ളുഹ്ർ നിസ്കാരം","12:56",1,"12:23"],["അസ്ർ നിസ്കാരം","15:56",1,"15:40"],["വൈകുന്നേരത്തെ ദിക്റുകൾ","16:30",1],
+["മഗ്രിബ് നിസ്കാരം","18:11",2,"18:07"],["സൂറത്തുൽ മുൽക്ക്","18:40",2],["സൂറത്തുൽ യാസീൻ","19:00",2],["സൂറത്തുൽ വാഖിയ","19:20",2],["ഇശാ നിസ്കാരം","19:43",2,"19:21"],["വിത്ർ നിസ്കാരം","20:30",2],
+["100 സ്വലാത്ത്","14:00",3],["100 ഇസ്തിഗ്ഫാർ","14:30",3],["ഒരു സ്വദഖ / നന്മ","17:00",3]];
+const S=["പുലർച്ചെ","പകൽ","രാത്രി","ദിവസം മുഴുവൻ"];
+let st={start:null,done:{},rm:false},sel=1;
+const $=id=>document.getElementById(id);
+function load(){try{const r=localStorage.getItem("dc1");if(r)st=Object.assign(st,JSON.parse(r))}catch(e){}
+ if(!st.start)st.start=iso(new Date());}
+function save(){try{localStorage.setItem("dc1",JSON.stringify(st))}catch(e){}}
+function iso(d){const z=d.getTimezoneOffset();return new Date(d-z*60000).toISOString().slice(0,10)}
+function todayN(){const a=new Date(st.start+"T00:00:00"),b=new Date(iso(new Date())+"T00:00:00");return Math.round((b-a)/864e5)+1}
+const cnt=d=>(st.done[d]||[]).length;
+function streak(){let t=todayN(),n=0;if(t>30)t=30;if(t<1)return 0;let d=cnt(t)>=16?t:t-1;for(;d>=1&&cnt(d)>=16;d--)n++;return n}
+function render(){
+ const tn=todayN(),c=cnt(sel);
+ $("pb").style.width=(c/20*100)+"%";$("dl").textContent="ദിവസം "+sel+" / 30";$("pc").textContent=c+"/20";$("st").textContent="🔥 "+streak();
+ const ch=$("chips");ch.innerHTML="";
+ for(let d=1;d<=30;d++){const b=document.createElement("button");b.className="chip"+(d===sel?" on":"")+(cnt(d)>=16?" full":"")+(d===tn?" today":"");b.textContent=d;b.onclick=()=>{sel=d;render()};ch.appendChild(b)}
+ const act=ch.querySelector(".on");if(act&&!render.s){render.s=1;act.scrollIntoView({inline:"center",block:"nearest"})}
+ const L=$("list");L.innerHTML="";
+ S.forEach((s,si)=>{const h=document.createElement("h2");h.textContent=s;L.appendChild(h);
+  H.forEach((x,i)=>{if(x[2]!==si)return;const done=(st.done[sel]||[]).includes(i);
+   const r=document.createElement("button");r.className="row"+(done?" d":"");
+   r.innerHTML='<span class="box">✓</span><span class="t"></span><span class="tm"></span>';
+   r.children[1].textContent=x[0];r.children[2].textContent=x[3]?"ബാങ്ക് "+x[3]+" · ജമാഅത്ത് "+x[1]:x[1];
+   r.onclick=()=>{const a=st.done[sel]||(st.done[sel]=[]);const k=a.indexOf(i);k<0?a.push(i):a.splice(k,1);save();render()};
+   L.appendChild(r)})});
+}
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",8000)}
+const fired={};
+function tick(){if(!st.rm)return;const n=new Date(),hm=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0"),d=todayN();
+ H.forEach((x,i)=>{if(x[1]!==hm&&x[3]!==hm)return;const k=iso(n)+i+hm;if(fired[k])return;fired[k]=1;if((st.done[d]||[]).includes(i))return;
+  toast("⏰ "+hm+" · "+x[0]+(x[3]?(x[3]===hm?" (ബാങ്ക്)":" (ജമാഅത്ത്)"):""));
+  try{if("Notification" in window&&Notification.permission==="granted")new Notification("ദിനചര്യ",{body:x[0]})}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}})}
+
+const LN=(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications)||null;
+async function sched(){
+ if(!LN)return;
+ try{
+  await LN.cancel({notifications:Array.from({length:60},(_,k)=>({id:k+1}))});
+  if(!st.rm)return;
+  const p=await LN.requestPermissions();if(p.display!=="granted"){toast("Notification അനുവദിച്ചിട്ടില്ല");return}
+  try{const e=await LN.checkExactNotificationSetting();if(e.exact_alarm==="denied")await LN.changeExactNotificationSetting()}catch(e){}
+  const list=[];
+  H.forEach((x,i)=>{
+   const add=(t,id,lb)=>{const a=t.split(":");list.push({id,title:"ദിനചര്യ",body:x[0]+lb,schedule:{on:{hour:+a[0],minute:+a[1]},allowWhileIdle:true}})};
+   add(x[1],i*2+1,x[3]?" · ജമാഅത്ത് സമയം":"");
+   if(x[3])add(x[3],i*2+2," · ബാങ്ക് സമയം");
+  });
+  await LN.schedule({notifications:list});
+  toast("Reminders സെറ്റ് ചെയ്തു ("+list.length+")");
+ }catch(e){toast("Reminder സെറ്റ് ചെയ്യാൻ പറ്റിയില്ല")}
+}
+if(LN){const n=document.querySelector(".note");if(n)n.textContent="Reminder ഫോൺ lock ആയാലും app close ആയാലും വരും. ആദ്യം Notification, Alarm അനുമതികൾ അനുവദിക്കുക.";$("perm").style.display="none"}
+load();
+$("sd").value=st.start;$("rm").checked=st.rm;
+$("sd").onchange=e=>{if(e.target.value){st.start=e.target.value;save();sel=Math.min(30,Math.max(1,todayN()));render()}};
+$("rm").onchange=e=>{st.rm=e.target.checked;save();sched()};
+$("perm").onclick=async()=>{try{const p=await Notification.requestPermission();toast(p==="granted"?"Notification അനുവദിച്ചു":"Notification അനുവദിച്ചിട്ടില്ല — in-app reminder മാത്രം വരും")}catch(e){toast("ഈ ബ്രൗസറിൽ Notification ലഭ്യമല്ല — in-app reminder മാത്രം വരും")}};
+$("rs").onclick=()=>{if($("rs").dataset.c){st.done={};st.start=iso(new Date());$("sd").value=st.start;save();sel=1;$("rs").textContent="എല്ലാം പുതുതായി തുടങ്ങുക";delete $("rs").dataset.c;render()}else{$("rs").dataset.c=1;$("rs").textContent="ഉറപ്പാണോ? ഒന്നുകൂടി അമർത്തുക"}};
+sel=Math.min(30,Math.max(1,todayN()));render();setInterval(tick,20000);sched();
+</script>
+</body>
+</html>
